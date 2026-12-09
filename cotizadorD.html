@@ -391,7 +391,7 @@ textarea{resize:vertical;min-height:60px}
           <button class="socio-pill" data-tp="antiguo" onclick="selTipoPrecio('antiguo')">Cliente antiguo</button>
         </div>
         <input type="hidden" id="m2-tipoprecio-val" value="">
-        <div class="note" id="tp-nota" style="margin-top:4px">Nuevo: lista 2027. Antiguo: se le respeta el precio actual hasta el 31 de diciembre de 2026.</div>
+        <div class="note" id="tp-nota" style="margin-top:4px">Nuevo: lista ajustada (sin IVA). Antiguo: se le respeta el precio actual hasta el 31 de diciembre de 2026.</div>
       </div>
       <div class="g2">
         <div><label>Nombre del cliente</label><input type="text" id="cli-nom" placeholder="Nombre del cliente" oninput="autocompletarCliente(this.value)"></div>
@@ -567,7 +567,7 @@ textarea{resize:vertical;min-height:60px}
     <button class="btn btn-sm" onclick="setModo(2,null)">← Volver</button>
     <span style="font-size:11px;color:#888">Campos con borde azul son editables</span>
     <label class="pv-toggle" title="Se activa sola si la cotización incluye micelio o mushbags"><input type="checkbox" id="pv-incluir" onchange="pvMarcarManual()"> 🍄 Incluir hoja de producto vivo (pág. 3)</label>
-    <label class="pv-toggle" title="Se activa sola si es cliente antiguo y la cotización lleva FungiBolsas antes del 1 de enero de 2027"><input type="checkbox" id="ap-incluir" onchange="apMarcarManual()"> 🎁 Incluir hoja "Tus precios 2027"</label>
+    <label class="pv-toggle" style="display:none" title="Se activa sola si es cliente antiguo y la cotización lleva FungiBolsas antes del 1 de enero de 2027"><input type="checkbox" id="ap-incluir" onchange="apMarcarManual()"> 🎁 Incluir hoja "Tus precios 2027"</label>
   </div>
 
   <!-- PÁG 1 EDITABLE -->
@@ -617,6 +617,7 @@ textarea{resize:vertical;min-height:60px}
               <span id="cf-total" style="font-family:var(--mono)">$0.00</span>
             </div>
           </div>
+          <div id="cf-sin-iva" style="display:none;font-size:11px;color:#1a3a5c;font-weight:600;padding:5px 2px 0">Precios de FungiBolsas sin IVA incluido. Si requieres factura, se agrega el 16% de IVA.</div>
         </div>
       </div>
 
@@ -708,6 +709,7 @@ textarea{resize:vertical;min-height:60px}
           <div class="m4-tot-row"><span style="color:#555;font-weight:600">ENVÍO</span><span id="m4-envio" style="font-family:var(--mono)"></span></div>
           <div class="m4-tot-row total"><span>TOTAL</span><span id="m4-total" style="font-family:var(--mono)"></span></div>
         </div>
+        <div id="m4-sin-iva" style="display:none;font-size:11px;color:#1a3a5c;font-weight:600;padding:5px 2px 0">Precios de FungiBolsas sin IVA incluido. Si requieres factura, se agrega el 16% de IVA.</div>
       </div>
     </div>
 
@@ -830,11 +832,13 @@ if(MODO_PRUEBA){
   });
 }
 
-// ─── v20: precios de FungiBolsas 2027 ───────────────────────────
+// ─── v21 (8 dic 2026): lista ajustada de FungiBolsas, precios SIN IVA ───
+// FB_2027 ahora es la lista ajustada: lista 2027 −13.5% sin bajar del catálogo 2026; especiales
+// (2 filtros, puerto) al precio de la lista 2027. Si el cliente pide factura se suma 16% a mano.
 // Clientes nuevos: lista 2027 desde ya. Clientes antiguos: precio actual (FB) hasta el 31 dic 2026;
 // desde el 1 ene 2027 todos con la lista 2027. FB_TRANSICION (mitad del aumento) queda lista para
 // el precio de la membresía Intermedia; todavía no se usa.
-var FB_2027={"M":{"transparente":{"1f":[9,8.75,8.5,8.25],"2f":[13,12.75,12.5,12.25],"1fp":[15,14.75,14.5,14.25],"2fp":[17,16.75,16.5,16.25]},"opaco":{"1f":[7.75,7.5,7.25,7],"2f":[10.75,10.5,10.25,10],"1fp":[12.75,12.5,12.25,12],"2fp":[14.25,14,13.75,13.5]}},"G":{"transparente":{"1f":[11,10.5,9.75,9.5],"2f":[15,14.5,13.75,13.5],"1fp":[17,16.5,15.75,15.5],"2fp":[19,18.5,17.75,17.5]},"opaco":{"1f":[9.5,9,8.5,8.25],"2f":[12.5,12,11.5,11.25],"1fp":[14.5,14,13.5,13.25],"2fp":[16,15.5,15,14.75]}},"C":{"transparente":{"1f":[8,7.75,7,6.75],"2f":[12,11.75,11,10.75],"1fp":[14,13.75,13,12.75],"2fp":[16,15.75,15,14.75]},"opaco":{"1f":[6.5,6.25,6,5.75],"2f":[9.5,9.25,9,8.75],"1fp":[11.5,11.25,11,10.75],"2fp":[13,12.75,12.5,12.25]}},"EC":{"transparente":{"1f":[7.25,7,6.25,6],"2f":[11.25,11,10.25,10],"1fp":[13.25,13,12.25,12],"2fp":[15.25,15,14.25,14]},"opaco":{"1f":[5.75,5.5,5.25,5],"2f":[8.75,8.5,8.25,8],"1fp":[10.75,10.5,10.25,10],"2fp":[12.25,12,11.75,11.5]}}};
+var FB_2027={"M":{"transparente":{"1f":[9,8.5,7.5,7.25],"2f":[13,12.75,12.5,12.25],"1fp":[15,14.75,14.5,14.25],"2fp":[17,16.75,16.5,16.25]},"opaco":{"1f":[7.5,7,6.5,6.25],"2f":[10.75,10.5,10.25,10],"1fp":[12.75,12.5,12.25,12],"2fp":[14.25,14,13.75,13.5]}},"G":{"transparente":{"1f":[11,10.5,8.5,8.25],"2f":[15,14.5,13.75,13.5],"1fp":[17,16.5,15.75,15.5],"2fp":[19,18.5,17.75,17.5]},"opaco":{"1f":[9.5,9,8.5,8.25],"2f":[12.5,12,11.5,11.25],"1fp":[14.5,14,13.5,13.25],"2fp":[16,15.5,15,14.75]}},"C":{"transparente":{"1f":[8,7.75,6,5.75],"2f":[12,11.75,11,10.75],"1fp":[14,13.75,13,12.75],"2fp":[16,15.75,15,14.75]},"opaco":{"1f":[6.5,6.25,6,5.75],"2f":[9.5,9.25,9,8.75],"1fp":[11.5,11.25,11,10.75],"2fp":[13,12.75,12.5,12.25]}},"EC":{"transparente":{"1f":[7.25,7,5.5,5.25],"2f":[11.25,11,10.25,10],"1fp":[13.25,13,12.25,12],"2fp":[15.25,15,14.25,14]},"opaco":{"1f":[5.75,5.5,5.25,5],"2f":[8.75,8.5,8.25,8],"1fp":[10.75,10.5,10.25,10],"2fp":[12.25,12,11.75,11.5]}}};
 var FB_TRANSICION={"M":{"transparente":{"1f":[9,8.75,7.75,7.5],"2f":[12.5,12.25,11.75,11.5],"1fp":[14.5,14.25,13.75,13.5],"2fp":[16.25,16,15.5,15.25]},"opaco":{"1f":[7.75,7.25,7,6.75],"2f":[10.75,10.25,10,9.75],"1fp":[12.75,12.25,12,11.75],"2fp":[14.25,13.75,13.75,13.25]}},"G":{"transparente":{"1f":[11,10.5,9.25,9],"2f":[14.5,14,13.5,13.25],"1fp":[16.5,16,15.5,15.25],"2fp":[18.25,17.75,17.25,17]},"opaco":{"1f":[9.5,9,8.5,8.25],"2f":[12.5,12,11.5,11.25],"1fp":[14.5,14,13.5,13.25],"2fp":[16,15.5,15,14.75]}},"C":{"transparente":{"1f":[8,7.75,6.5,6.25],"2f":[11.5,11.25,10.75,10.75],"1fp":[13.5,13.25,12.75,12.5],"2fp":[15.25,15,14.5,14.5]},"opaco":{"1f":[6.5,6.25,6,5.75],"2f":[9.5,9.25,9,8.75],"1fp":[11.5,11.25,11,10.75],"2fp":[13,12.75,12.5,12.25]}},"EC":{"transparente":{"1f":[7.25,7,5.75,5.5],"2f":[10,9.75,9.25,9],"1fp":[12,11.75,11.25,11],"2fp":[13.75,13.5,13,12.75]},"opaco":{"1f":[5.75,5.5,5.25,5],"2f":[8.75,8.5,8.25,8],"1fp":[10.75,10.5,10.25,10],"2fp":[12.25,12,11.75,11.5]}}};
 var FECHA_CAMBIO_ANTIGUOS='2027-01-01';
 function hoyISO(){
@@ -857,6 +861,8 @@ function fbInfoDesc(desc){
 }
 function fbPrecioLista(info,cant,tabla){return tabla[info.m][info.p][info.c][getRango(cant)]+fbExtra(info.p,info.logo,info.orif);}
 function iguales(a,b){return Math.abs(a-b)<0.006;}
+// v21: ¿la cotización formal lleva FungiBolsas? (para la leyenda "sin IVA")
+function hayFBenFilas(){var h=false;document.querySelectorAll('.cf-fila').forEach(function(f){var i=f.querySelector('input');if(i&&/^FB Mod\./.test(i.value.trim()))h=true;});return h;}
 
 function selTipoPrecio(v){
   document.getElementById('m2-tipoprecio-val').value=v;
@@ -938,7 +944,7 @@ function avisoPrecios(items,fechaISO){
     filas.push({desc:it.desc,cant:it.cant,hoy:p26,p27:p27});
   });
   var tp=tipoPrecioElegido();
-  var aplica=antesDelCambio(fechaISO)&&filas.length>0&&(tp==='antiguo'||(!tp&&coincide2026));
+  var aplica=false; // v21: ya no se agrega la hoja "Tus precios 2027"
   return {aplica:aplica,filas:filas};
 }
 function itemsDeFilas(){
@@ -1761,7 +1767,7 @@ function limpiarCotizacion(){
   ['m2-origen','m2-origen-det'].forEach(function(i){var e=document.getElementById(i);if(e)e.value='';});
   document.getElementById('m2-tipoprecio-val').value='';
   document.querySelectorAll('#m2-tipoprecio .socio-pill').forEach(function(b){b.classList.remove('active');});
-  document.getElementById('tp-nota').textContent='Nuevo: lista 2027. Antiguo: se le respeta el precio actual hasta el 31 de diciembre de 2026.';
+  document.getElementById('tp-nota').textContent='Nuevo: lista ajustada (sin IVA). Antiguo: se le respeta el precio actual hasta el 31 de diciembre de 2026.';
   mostrarToast('✓ Campos limpios — lista para una nueva cotización');
   showTab2('cot');
 }
@@ -1774,7 +1780,9 @@ function copiarWA(){
   if(idActual())txt+='ID de compra: *'+idActual()+'*\n';
   txt+='\n*PRODUCTOS*\n';
   t.todos.forEach(i=>{txt+='• '+i.desc+'\n  '+i.cant+' × $'+i.precio.toFixed(2)+' = $'+i.total.toFixed(2)+'\n';});
-  txt+='\nSubtotal: $'+t.sub.toFixed(2)+'\nEnvío'+(pak?' ('+pak+')':'')+': $'+t.envio.toFixed(2)+'\n*TOTAL: $'+t.tot.toFixed(2)+'*\n\n';
+  txt+='\nSubtotal: $'+t.sub.toFixed(2)+'\nEnvío'+(pak?' ('+pak+')':'')+': $'+t.envio.toFixed(2)+'\n*TOTAL: $'+t.tot.toFixed(2)+'*\n';
+  if(t.todos.some(function(i){return /^FB Mod\./.test(i.desc);}))txt+='_Precios de FungiBolsas sin IVA incluido. Si requieres factura, se agrega el 16% de IVA._\n';
+  txt+='\n';
   if(sd.clabe||sd.cuenta)txt+='*Datos de pago:*\n'+sd.nombre+'\n'+sd.banco+'\n'+(sd.clabe?'CLABE: '+sd.clabe+'\n':'')+(sd.tarjeta?etiquetaTarjeta(sd)+': '+sd.tarjeta+'\n':'')+(sd.cuenta?'Cuenta: '+sd.cuenta+'\n':'')+(idActual()?'Concepto: *'+idActual()+'* + tu nombre\n':'');
   if(t.todos.some(function(i){return RE_PRODUCTO_VIVO.test(i.desc);}))
     txt+='\n🍄 *Producto vivo:* el micelio y los mushbags son organismos vivos. Revisa tu producto en cuanto llegue y, si notas algo fuera de lo normal, envíanos fotos dentro de las 24 horas siguientes a la llegada de tu paquete.\n';
@@ -1832,6 +1840,7 @@ function calcFilas(){
   document.getElementById('cf-subtotal').textContent=fmx(sub);
   var envio=parseMonto(document.getElementById('cf-envio-val').value)||0;
   document.getElementById('cf-total').textContent=fmx(sub+envio);
+  var si=document.getElementById('cf-sin-iva');if(si)si.style.display=hayFBenFilas()?'':'none';
 }
 function recalcTotal(){calcFilas();}
 // v17: folio vigente — el recién generado o el que se está editando (antes al editar salía vacío / V-000)
@@ -1951,6 +1960,7 @@ function poblarVista4(){
   document.getElementById('m4-subtotal').textContent=fmx(sub);
   document.getElementById('m4-envio').textContent=fmx(envio);
   document.getElementById('m4-total').textContent=fmx(sub+envio);
+  document.getElementById('m4-sin-iva').style.display=hayFBenFilas()?'':'none';
   // Nota, nombre, cargo
   document.getElementById('m4-nota').textContent=g('cf-nota');
   document.getElementById('m4-nombre').textContent=g('cf-nombre');
