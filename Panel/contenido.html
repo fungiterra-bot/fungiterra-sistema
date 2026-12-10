@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Contenido">
 <link rel="icon" href="app/icono-contenido-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- Panel Contenido (v4.2, 2026-11-10): planeador de redes sociales. v4.2: Facebook ya no da alcance por publicación; se muestran las vistas. v4.1: arregla los botones Conectar y Actualizar ahora de Facebook e Instagram. v4: conexión de solo lectura con Facebook e Instagram en Balance
+<!-- Panel Contenido (v5, 2026-12-09): planeador de redes sociales. v5: si el Gestor de redes cambia el contenido de algo aprobado, regresa a revisión (lo avisa). Horario distinto por red al crear un contenido en varias redes (con la hora sugerida de cada red, que Admin fija en Balance → Metas) y botón Publicar desde el panel en Facebook e Instagram: la publicación sale sola a su fecha y hora (API contenido-v5 / redes-v2); si falla, se reintenta desde Por programar. v4.2: Facebook ya no da alcance por publicación; se muestran las vistas. v4.1: arregla los botones Conectar y Actualizar ahora de Facebook e Instagram. v4: conexión de solo lectura con Facebook e Instagram en Balance
      (Admin conecta; Admin y Gestor de redes actualizan, ligan cada post real con el plan y marcan si llevó pago), regreso de Facebook
      al panel con ?code y ?state, avisos de Meta en Sugerencias. API: /api/redes/* (redes.js). v3: acceso de Gestor de redes (ya no Gestor Web), vista Por programar
      con el paquete para copiar y el botón Ya la programé, aviso de cuándo se acaba lo programado. v2: varias redes por contenido y metas.
@@ -101,6 +101,13 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 80px;display:flex;flex-dir
 .red-est.nada{border-left:4px solid var(--rojo);border-radius:0 10px 10px 0}
 .paquete{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .paquete.atrasada{border-color:var(--rojo)}
+.paquete.fallo{border-color:var(--rojo);background:#fff7f6}
+.auto-est{font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;background:#e3eefc;color:#1d4f91}
+.auto-est.error{background:#fdecea;color:var(--rojo);font-weight:500}
+.auto-est.ok{background:#dff3e6;color:#17663a}
+.horarios{display:flex;flex-direction:column;gap:6px}
+.horarios .h-fila{display:grid;grid-template-columns:minmax(90px,1fr) 1.2fr 1fr;gap:8px;align-items:center}
+.horarios .h-fila b{font-size:12.5px}
 .paquete-cab{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .paquete-cab .cuando{font-weight:700;font-variant-numeric:tabular-nums}
 .paquete .tema{font-weight:600;font-size:14px;overflow-wrap:anywhere}
@@ -288,6 +295,8 @@ function toast(m){ var t = el('toast'); t.textContent = m; t.classList.add('on')
 function nombre(lista, clave){ var x = (lista || []).find(function(i){ return i.clave === clave; }); return x ? x.nombre : clave; }
 function bonitoClave(s){ return String(s || '').replace(/_/g, ' '); }
 function cruza(ev, dia){ return ev.fecha_inicio <= dia && ev.fecha_fin >= dia; }
+var REDES_AUTO = ['facebook', 'instagram'];
+function horaRed(red){ var r = (S.cfg.redes || []).find(function(x){ return x.clave === red; }); return r && r.hora ? r.hora : ''; }
 
 // ── Acceso ─────────────────────────────────────────────────────
 function sesionGuardada(rol){
@@ -409,7 +418,8 @@ function tarjeta(p){
     '<span class="chip">' + esc(nombre(S.cfg.redes, p.red)) + '</span><span class="chip">' + esc(p.formato) + '</span>' + (p.hora ? '<span class="chip">' + esc(p.hora) + '</span>' : '') + '</div>' +
     '<div class="tema">' + esc(p.tema) + '</div>' + otrasRedes(p) +
     '<div class="fila-chips"><span class="estado e-' + p.estado + '">' + esc(nombre(S.cfg.estados, p.estado)) + '</span>' +
-    ((p.medios || []).length ? '<span class="chip">' + p.medios.length + ' archivo' + (p.medios.length > 1 ? 's' : '') + '</span>' : '') + ap + '</div></div>';
+    ((p.medios || []).length ? '<span class="chip">' + p.medios.length + ' archivo' + (p.medios.length > 1 ? 's' : '') + '</span>' : '') +
+    (p.auto && p.auto_estado === 'error' ? '<span class="estado e-revision">No se publicó</span>' : p.auto && p.auto_estado !== 'publicada' ? '<span class="chip">Sale sola</span>' : '') + ap + '</div></div>';
 }
 
 function vistaSemana(){
@@ -521,6 +531,8 @@ function bloqueMetas(){
   return '<form class="bloque" id="form-metas" novalidate><h3>Metas<span class="esp"></span>' + (ed ? '<button class="btn btn-verde btn-sm" type="submit">Guardar metas</button>' : '') + '</h3>' +
     '<p class="leyenda" style="margin:0 0 10px">Publicaciones por semana en cada red (0 = sin meta) y peso de cada pilar. Las sugerencias se calculan con estas metas.' + (ed ? '' : ' Solo Admin puede cambiarlas.') + '</p>' +
     '<div class="metas">' + c.redes.map(function(r){ return '<label for="mr-' + r.clave + '">' + esc(r.nombre) + ' por semana<input id="mr-' + r.clave + '" data-red="' + r.clave + '" type="number" min="0" max="50" step="1" inputmode="numeric" value="' + r.por_semana + '"' + dis + '></label>'; }).join('') + '</div>' +
+    '<p class="leyenda" style="margin:14px 0 6px">Hora sugerida para publicar en cada red (se pone sola al crear una publicación; se puede cambiar en cada una).</p>' +
+    '<div class="metas">' + c.redes.map(function(r){ return '<label for="mh-' + r.clave + '">' + esc(r.nombre) + '<input id="mh-' + r.clave + '" data-hora="' + r.clave + '" type="time" value="' + esc(r.hora || '') + '"' + dis + '></label>'; }).join('') + '</div>' +
     '<div class="metas" style="margin-top:12px">' + c.pilares.map(function(p){ return '<label for="mp-' + p.clave + '">' + esc(p.nombre) + ' (%)<input id="mp-' + p.clave + '" data-pilar="' + p.clave + '" type="number" min="0" max="100" step="1" inputmode="numeric" value="' + p.meta + '"' + dis + '></label>'; }).join('') + '</div>' +
     '<p class="leyenda" id="metas-suma"></p><div class="aviso" id="metas-aviso"></div></form>' +
     (ed ? '<form class="bloque" id="form-pass-redes" novalidate><h3>Contraseña del Gestor de redes</h3><p class="leyenda" style="margin:0 0 10px">Con ella entra al panel de Contenido. Solo puede planear, copiar y marcar como programado; no ve pedidos, clientes ni finanzas.</p>' +
@@ -548,14 +560,15 @@ function num(n){ return n == null ? '—' : Number(n).toLocaleString('es-MX'); }
 function bloqueMeta(){
   var M = S.meta || {}, ad = S.rol === 'admin';
   var titulo = '<h3>Facebook e Instagram<span class="esp"></span>';
-  var nota = '<p class="leyenda" style="margin:0 0 10px">Solo lectura: trae las publicaciones, las historias y sus estadísticas directo de Meta. No publica, no borra y no lee mensajes.</p>';
+  var nota = '<p class="leyenda" style="margin:0 0 10px">Trae las publicaciones, las historias y sus estadísticas directo de Meta, y publica lo que marques con <b>Publicar desde el panel</b> en Por programar. No borra, no edita lo ya publicado y no lee mensajes.</p>';
   if (M.error) return '<div class="bloque">' + titulo + '</h3><p class="vacio">No se pudo leer la conexión: ' + esc(M.error) + '</p></div>';
   if (!M.estado) return '';
   if (!M.estado.configurado) return '<div class="bloque">' + titulo + '</h3>' + nota + '<p class="vacio">La conexión todavía no está configurada en el servidor.</p></div>';
   var cuentas = M.estado.cuentas || [];
   if (!cuentas.length) return '<div class="bloque">' + titulo + (ad ? '<button class="btn btn-verde btn-sm" type="button" id="meta-conectar">Conectar con Facebook</button>' : '') + '</h3>' + nota +
     '<p class="vacio">' + (ad ? 'Al conectar, Facebook te pedirá elegir la página de FungiTerra y su Instagram. Usa tu perfil con acceso a la página.' : 'Admin todavía no conecta las cuentas.') + '</p></div>';
-  var hayError = cuentas.some(function(c){ return c.ultimo_error; });
+  var sinPermiso = cuentas.filter(function(c){ return c.puede_publicar === false; });
+  var hayError = cuentas.some(function(c){ return c.ultimo_error; }) || sinPermiso.length > 0;
   var filas = cuentas.map(function(c){
     return '<div class="meta-cuenta"><b>' + NOMBRE_RED[c.red] + '</b><span>' + esc(c.nombre) + '</span>' +
       '<span>' + num(c.seguidores) + ' seguidores</span><span>' + c.posts + (c.posts === 1 ? ' publicación' : ' publicaciones') + (c.red === 'instagram' ? ' · ' + c.historias + (c.historias === 1 ? ' historia' : ' historias') : '') + '</span>' +
@@ -565,7 +578,8 @@ function bloqueMeta(){
   var botones = '<button class="btn btn-linea btn-sm" type="button" id="meta-sync">Actualizar ahora</button>' +
     (ad && hayError ? ' <button class="btn btn-verde btn-sm" type="button" id="meta-conectar">Volver a conectar</button>' : '') +
     (ad ? ' <button class="btn btn-linea btn-sm" type="button" id="meta-desconectar">Desconectar</button>' : '');
-  return '<div class="bloque">' + titulo + botones + '</h3>' + nota + filas + '<div id="meta-confirmar"></div></div>' + bloqueHistorias() + bloquePostsMeta();
+  var avisoPermiso = sinPermiso.length ? '<p class="aviso" style="margin:8px 0 0">Para que el panel publique en ' + sinPermiso.map(function(c){ return NOMBRE_RED[c.red]; }).join(' e ') + ', ' + (ad ? 'presiona <b>Volver a conectar</b> y acepta los permisos para crear y publicar contenido.' : 'Admin tiene que volver a conectar con Facebook aceptando los permisos para publicar.') + '</p>' : '';
+  return '<div class="bloque">' + titulo + botones + '</h3>' + nota + filas + avisoPermiso + '<div id="meta-confirmar"></div></div>' + bloqueHistorias() + bloquePostsMeta();
 }
 function bloqueHistorias(){
   var M = S.meta; if (!M.estado.cuentas.some(function(c){ return c.red === 'instagram'; })) return '';
@@ -664,8 +678,9 @@ function enlazarMetas(){
   f.onsubmit = function(e){
     e.preventDefault(); el('metas-aviso').textContent = '';
     if (suma() !== 100) { el('metas-aviso').textContent = 'Ajusta los pilares para que sumen 100%.'; return; }
-    var body = { redes: {}, pilares: {} };
+    var body = { redes: {}, pilares: {}, horas: {} };
     f.querySelectorAll('[data-red]').forEach(function(i){ body.redes[i.getAttribute('data-red')] = Math.round(+i.value || 0); });
+    f.querySelectorAll('[data-hora]').forEach(function(i){ body.horas[i.getAttribute('data-hora')] = i.value || ''; });
     f.querySelectorAll('[data-pilar]').forEach(function(i){ body.pilares[i.getAttribute('data-pilar')] = Math.round(+i.value || 0); });
     api('PATCH', '/metas', body).then(function(j){ S.cfg = j; toast('Metas guardadas'); cargar(); }).catch(function(x){ el('metas-aviso').textContent = x.message; });
   };
@@ -677,18 +692,33 @@ function textoPrograma(r, pp){
   var dias = Math.round((fd(r.hasta) - fd(pp.hoy)) / 864e5);
   return 'Programado hasta el ' + corta(r.hasta) + (dias <= 0 ? ' (hoy)' : dias === 1 ? ' (mañana)' : ' (' + dias + ' días)');
 }
+// v5: estado de la publicación automática (Facebook e Instagram).
+function estadoAuto(p){
+  if (!p.auto && p.auto_estado !== 'publicada') return '';
+  if (p.auto_estado === 'publicada') return '<div class="auto-est ok">Publicada desde el panel' + (p.auto_enlace ? ' · <a href="' + esc(p.auto_enlace) + '" target="_blank" rel="noopener">ver publicación</a>' : '') + '</div>';
+  if (p.auto_estado === 'publicando') return '<div class="auto-est">Publicando…</div>';
+  if (p.auto_estado === 'error') return '<div class="auto-est error"><b>No se pudo publicar.</b> ' + esc(p.auto_error || '') + '</div>';
+  return '<div class="auto-est">Se publica sola en ' + esc(nombre(S.cfg.redes, p.red)) + ' el ' + bonita(p.fecha) + ' a las ' + esc(p.hora) + '.</div>';
+}
+function botonesAuto(p){
+  if (REDES_AUTO.indexOf(p.red) < 0 || p.auto_estado === 'publicada' || p.auto_estado === 'publicando') return '';
+  if (p.auto && p.auto_estado === 'error') return '<button class="btn btn-verde btn-sm" data-auto="reintentar" data-id="' + p.id + '" type="button">Reintentar</button><button class="btn btn-linea btn-sm" data-auto="quitar" data-id="' + p.id + '" type="button">Mejor la subo a mano</button>';
+  if (p.auto) return '<button class="btn btn-linea btn-sm" data-auto="quitar" data-id="' + p.id + '" type="button">Ya no publicar sola</button>';
+  if (p.estado === 'aprobada') return '<button class="btn btn-verde btn-sm" data-auto="activar" data-id="' + p.id + '" type="button">Publicar desde el panel</button>';
+  return '';
+}
 function paquete(p, pp){
   var atrasada = p.fecha < pp.hoy;
   var fechaHora = bonita(p.fecha) + (p.hora ? ' · ' + p.hora : '');
-  var botones = p.estado === 'aprobada'
-    ? '<button class="btn btn-verde btn-sm" data-programar="' + p.id + '" type="button">Ya la programé</button>'
-    : '<button class="btn btn-linea btn-sm" data-deshacer="' + p.id + '" type="button">Deshacer</button>';
+  var botones = botonesAuto(p) + (p.auto || p.auto_estado === 'publicada' ? '' : p.estado === 'aprobada'
+    ? '<button class="btn ' + (REDES_AUTO.indexOf(p.red) >= 0 ? 'btn-linea' : 'btn-verde') + ' btn-sm" data-programar="' + p.id + '" type="button">Ya la programé</button>'
+    : '<button class="btn btn-linea btn-sm" data-deshacer="' + p.id + '" type="button">Deshacer</button>');
   var quien = p.programada_en ? '<span class="tambien">Programada por ' + (p.programada_por === 'admin' ? 'Admin' : p.programada_por === 'redes' ? 'Gestor de redes' : esc(p.programada_por || '—')) + ' el ' + corta(String(p.programada_en).slice(0, 10)) + '</span>' : '';
-  return '<div class="paquete' + (atrasada && p.estado === 'aprobada' ? ' atrasada' : '') + '">' +
+  return '<div class="paquete' + (atrasada && p.estado === 'aprobada' ? ' atrasada' : '') + (p.auto_estado === 'error' ? ' fallo' : '') + '">' +
     '<div class="paquete-cab"><span class="cuando">' + esc(fechaHora) + '</span>' + (atrasada && p.estado === 'aprobada' ? '<span class="estado e-revision">Atrasada</span>' : '') +
     '<span class="chip">' + esc(p.formato) + '</span><span class="punto" style="background:' + (COLOR_PILAR[p.pilar] || 'var(--text3)') + '" title="' + esc(nombre(S.cfg.pilares, p.pilar)) + '"></span>' +
     '<span class="esp" style="flex:1"></span><button class="btn btn-linea btn-sm" data-pub="' + p.id + '" type="button">Abrir</button></div>' +
-    '<div class="tema">' + esc(p.tema) + '</div>' +
+    '<div class="tema">' + esc(p.tema) + '</div>' + estadoAuto(p) +
     (p.copy ? '<div class="copy" id="copy-' + p.id + '">' + esc(p.copy) + '</div>' : '<div class="copy vacio">Falta el texto de la publicación.</div>') +
     (p.archivos.length ? '<div class="archivos">' + p.archivos.map(function(a){ return a.enlace ? '<a href="' + esc(a.enlace) + '" target="_blank" rel="noopener">⤓ ' + esc(a.nombre) + '</a>' : '<span>' + esc(a.nombre) + ' (sin enlace)</span>'; }).join('') + '</div>' : (p.formato !== 'texto' ? '<span class="tambien">Sin foto o video asignado.</span>' : '')) +
     '<div class="fila-chips">' + (p.copy ? '<button class="btn btn-linea btn-sm" data-copiar="copy-' + p.id + '" type="button">Copiar texto</button>' : '') +
@@ -706,12 +736,19 @@ function vistaProgramar(){
   var listas = c.redes.filter(function(r){ return porRed[r.clave]; }).map(function(r){
     return '<div class="grupo-red"><h3>' + esc(r.nombre) + '<span>' + porRed[r.clave].length + ' por copiar · en ' + esc(r.programa_en || '') + '</span></h3>' + porRed[r.clave].map(function(p){ return paquete(p, pp); }).join('') + '</div>';
   }).join('');
-  var hechas = pp.programadas.length ? pp.programadas.map(function(p){ return '<div class="item"><span class="t">' + esc(p.tema) + '</span><span class="s">' + esc(nombre(c.redes, p.red)) + ' · ' + bonita(p.fecha) + (p.hora ? ' · ' + esc(p.hora) : '') + '</span><button class="btn btn-linea btn-sm" data-deshacer="' + p.id + '" type="button">Deshacer</button></div>'; }).join('') : '<p class="vacio">Nada marcado como programado de hoy en adelante.</p>';
+  var hechas = pp.programadas.length ? pp.programadas.map(function(p){
+    var donde = p.auto ? (p.auto_estado === 'publicando' ? ' · publicando…' : ' · sale sola desde el panel') : '';
+    var boton = p.auto ? (p.auto_estado === 'publicando' ? '' : '<button class="btn btn-linea btn-sm" data-auto="quitar" data-id="' + p.id + '" type="button">Ya no publicar sola</button>')
+      : '<button class="btn btn-linea btn-sm" data-deshacer="' + p.id + '" type="button">Deshacer</button>';
+    return '<div class="item"><span class="t">' + esc(p.tema) + '</span><span class="s">' + esc(nombre(c.redes, p.red)) + ' · ' + bonita(p.fecha) + (p.hora ? ' · ' + esc(p.hora) : '') + donde + '</span>' + boton + '</div>'; }).join('') : '<p class="vacio">Nada marcado como programado de hoy en adelante.</p>';
+  var errores = (pp.auto_errores || []).length ? '<div class="grupo-red"><h3>No se pudieron publicar<span>' + pp.auto_errores.length + ' · revisa y reintenta</span></h3>' + pp.auto_errores.map(function(p){ return paquete(p, pp); }).join('') + '</div>' : '';
+  var salieron = (pp.auto_publicadas || []).length ? '<div class="bloque"><h3>Publicadas desde el panel, últimos 3 días</h3><div class="lista">' + pp.auto_publicadas.map(function(p){
+    return '<div class="item"><span class="t">' + esc(p.tema) + '</span><span class="s">' + esc(nombre(c.redes, p.red)) + ' · ' + bonita(p.fecha) + (p.hora ? ' · ' + esc(p.hora) : '') + '</span>' + (p.auto_enlace ? '<a class="btn btn-linea btn-sm" href="' + esc(p.auto_enlace) + '" target="_blank" rel="noopener">Ver</a>' : '') + '</div>'; }).join('') + '</div></div>' : '';
   return '<div class="barra"><h2>Por programar</h2><span class="cuenta">Aprobadas hasta el ' + corta(pp.hasta) + '</span></div>' +
-    '<p class="leyenda" style="margin:0">Copia cada publicación a su red, prográmala allá y presiona <b>Ya la programé</b>. El panel avisa ' + pp.aviso_dias_antes + ' días antes de que se acabe lo programado en cada red.</p>' +
-    '<div class="redes-estado">' + redes + '</div>' +
+    '<p class="leyenda" style="margin:0">En Facebook e Instagram presiona <b>Publicar desde el panel</b> y saldrá sola a su fecha y hora. En las demás redes, copia cada publicación, prográmala allá y presiona <b>Ya la programé</b>. El panel avisa ' + pp.aviso_dias_antes + ' días antes de que se acabe lo programado en cada red.</p>' +
+    '<div class="redes-estado">' + redes + '</div>' + errores +
     (listas || '<div class="bloque"><p class="vacio">No hay publicaciones aprobadas esperando. Cuando Admin apruebe, aparecen aquí listas para copiar.</p></div>') +
-    '<div class="bloque"><h3>Ya programadas</h3><div class="lista">' + hechas + '</div></div>';
+    '<div class="bloque"><h3>Ya programadas</h3><div class="lista">' + hechas + '</div></div>' + salieron;
 }
 function copiar(texto, boton){
   var hecho = function(){ var t = boton.textContent; boton.textContent = 'Copiado'; setTimeout(function(){ boton.textContent = t; }, 1500); };
@@ -745,6 +782,14 @@ function enlazar(){
   m.querySelectorAll('[data-copiar]').forEach(function(b){ b.onclick = function(){ var x = el(b.getAttribute('data-copiar')); if (x) copiar(x.textContent, b); }; });
   m.querySelectorAll('[data-copiar-txt]').forEach(function(b){ b.onclick = function(){ copiar(b.getAttribute('data-copiar-txt'), b); }; });
   m.querySelectorAll('[data-programar]').forEach(function(b){ b.onclick = function(){ b.disabled = true; api('PATCH', '/publicaciones/' + b.getAttribute('data-programar'), { estado: 'programada' }).then(function(){ toast('Marcada como programada'); cargar(); }).catch(function(e){ b.disabled = false; toast(e.message); }); }; });
+  m.querySelectorAll('[data-auto]').forEach(function(b){ b.onclick = function(){
+    var accion = b.getAttribute('data-auto'); b.disabled = true;
+    api('POST', '/publicaciones/' + b.getAttribute('data-id') + '/auto', { accion: accion }).then(function(j){
+      var p = j.publicacion;
+      toast(accion === 'quitar' ? 'Ya no se publica sola; regresó a Por programar' : accion === 'reintentar' ? 'Se publica en el siguiente minuto' : 'Listo: sale sola el ' + bonita(p.fecha) + ' a las ' + p.hora);
+      cargar();
+    }).catch(function(e){ b.disabled = false; toast(e.message); });
+  }; });
   m.querySelectorAll('[data-deshacer]').forEach(function(b){ b.onclick = function(){ b.disabled = true; api('PATCH', '/publicaciones/' + b.getAttribute('data-deshacer'), { estado: 'aprobada' }).then(function(){ toast('Regresó a aprobada'); cargar(); }).catch(function(e){ b.disabled = false; toast(e.message); }); }; });
   var fpr = el('form-pass-redes');
   if (fpr) fpr.onsubmit = function(e){
@@ -829,9 +874,10 @@ function editarPub(id, fechaNueva){
   var medios = S.medios.slice().sort(function(a, b){ return (sel.indexOf(b.id) >= 0) - (sel.indexOf(a.id) >= 0); });
   var cuerpo = '<div class="campos">' +
     campo('Fecha', '<input id="p-fecha" type="date" value="' + esc(p.fecha) + '" required>') +
-    campo('Hora', '<input id="p-hora" type="time" value="' + esc(p.hora || '') + '">') +
+    campo('Hora', '<input id="p-hora" type="time" value="' + esc(p.hora || (id ? '' : horaRed(p.red))) + '">', false, id && horaRed(p.red) ? 'Hora sugerida en ' + esc(nombre(c.redes, p.red)) + ': ' + esc(horaRed(p.red)) : '') +
     (id ? campo('Red', '<select id="p-red">' + opciones(c.redes, p.red) + '</select>')
-        : campo('Redes', '<div class="redes-sel" id="p-redes">' + c.redes.map(function(r){ return '<label><input type="checkbox" value="' + r.clave + '"' + (r.clave === p.red ? ' checked' : '') + '> ' + esc(r.nombre) + '</label>'; }).join('') + '</div>', true, 'Marca varias para subir el mismo contenido a varias redes. Después puedes ajustar el texto o la fecha de cada una.')) +
+        : campo('Redes', '<div class="redes-sel" id="p-redes">' + c.redes.map(function(r){ return '<label><input type="checkbox" value="' + r.clave + '"' + (r.clave === p.red ? ' checked' : '') + '> ' + esc(r.nombre) + '</label>'; }).join('') + '</div>', true, 'Marca varias para subir el mismo contenido a varias redes. Después puedes ajustar el texto de cada una.') +
+           '<div class="campo ancho" id="p-horarios-campo" hidden><label>Fecha y hora en cada red</label><div class="horarios" id="p-horarios"></div><small>Se llena con la hora sugerida de cada red; cámbiala si en alguna conviene otro horario.</small></div>') +
     campo('Formato', '<select id="p-formato">' + opciones(c.formatos, p.formato) + '</select>') +
     campo('Público', '<select id="p-publico">' + opciones(c.publicos, p.publico) + '</select>') +
     campo('Pilar', '<select id="p-pilar">' + opciones(c.pilares, p.pilar) + '</select>') +
@@ -843,7 +889,7 @@ function editarPub(id, fechaNueva){
       return '<label data-n="' + esc((m.nombre + ' ' + m.especie + ' ' + m.producto).toLowerCase()) + '"><input type="checkbox" value="' + m.id + '"' + (sel.indexOf(m.id) >= 0 ? ' checked' : '') + '> ' + esc(m.nombre) + (m.ultimo_uso ? '' : ' <span class="chip">sin usar</span>') + '</label>';
     }).join('') + '</div>' : '<p class="vacio">Aún no hay archivos en la Biblioteca.</p>', true) +
     campo('Responsable', '<input id="p-resp" type="text" maxlength="80" value="' + esc(p.responsable || '') + '">') +
-    campo('Estado', '<select id="p-estado">' + opciones(estados, p.estado) + '</select>') +
+    campo('Estado', '<select id="p-estado">' + opciones(estados, p.estado) + '</select>', false, !esAdmin && ['aprobada', 'programada'].indexOf(p.estado) >= 0 ? 'Si cambias el texto, los archivos, el formato o la red, regresa a revisión.' : '') +
     campo('Notas', '<input id="p-notas" type="text" maxlength="2000" value="' + esc(p.notas || '') + '">', true) +
     campo('Alcance', '<input id="p-alcance" type="number" min="0" inputmode="numeric" value="' + (r.alcance != null ? r.alcance : '') + '">') +
     campo('Interacciones', '<input id="p-inter" type="number" min="0" inputmode="numeric" value="' + (r.interacciones != null ? r.interacciones : '') + '">') +
@@ -865,8 +911,14 @@ function editarPub(id, fechaNueva){
       responsable: val('p-resp'), notas: val('p-notas'), resultado: hayRes ? res : (p.resultado || null) };
     if (estado !== p.estado || !id) body.estado = estado;
     if (id) body.red = val('p-red'); else body.redes = redesSel;
+    if (redesSel && redesSel.length > 1) {
+      body.horarios = {};
+      redesSel.forEach(function(r){ var f = el('h-fecha-' + r), h = el('h-hora-' + r); body.horarios[r] = { fecha: f ? f.value : body.fecha, hora: h ? h.value : body.hora }; });
+      if (redesSel.some(function(r){ return !body.horarios[r].fecha; })) return Promise.reject(new Error('Pon la fecha de cada red.'));
+    }
     return api(id ? 'PATCH' : 'POST', '/publicaciones' + (id ? '/' + id : ''), body).then(function(j){
-      if (id) return 'Publicación guardada';
+      if (id) return j.publicacion && j.publicacion.estado === 'revision' && ['aprobada', 'programada'].indexOf(p.estado) >= 0
+        ? 'Guardada. Como cambió el contenido, regresó a revisión para que Admin la apruebe otra vez' : 'Publicación guardada';
       var n = (j.publicaciones || []).length;
       return n > 1 ? 'Contenido creado en ' + n + ' redes' : 'Publicación creada';
     });
@@ -875,6 +927,32 @@ function editarPub(id, fechaNueva){
   var mb = el('p-mbuscar');
   if (mb) mb.oninput = function(){ var q = mb.value.toLowerCase(); document.querySelectorAll('#p-medios label').forEach(function(l){ l.hidden = q && l.getAttribute('data-n').indexOf(q) < 0; }); };
   if (id && p.grupo) pintarVersiones(p);
+  if (!id) horariosPorRed();
+}
+
+// v5: al marcar varias redes, cada una lleva su fecha y hora (llenas con la hora sugerida de la red).
+// Lo que la persona cambie a mano en una red se respeta aunque después cambie la fecha u hora general.
+function horariosPorRed(){
+  var tocado = {}, caja = el('p-horarios'), campoH = el('p-horarios-campo');
+  var marcadas = function(){ return Array.prototype.map.call(document.querySelectorAll('#p-redes input:checked'), function(x){ return x.value; }); };
+  var pintarH = function(){
+    var sel = marcadas(), previo = {};
+    caja.querySelectorAll('[data-hfecha]').forEach(function(i){ previo[i.getAttribute('data-hfecha')] = { fecha: i.value, hora: el('h-hora-' + i.getAttribute('data-hfecha')).value }; });
+    campoH.hidden = sel.length < 2;
+    if (sel.length === 1 && !tocado._general) { var hs = horaRed(sel[0]); if (hs) el('p-hora').value = hs; }
+    if (sel.length < 2) { caja.innerHTML = ''; return; }
+    caja.innerHTML = sel.map(function(r){
+      var f = tocado[r + '|f'] && previo[r] ? previo[r].fecha : val('p-fecha');
+      var h = tocado[r + '|h'] && previo[r] ? previo[r].hora : (horaRed(r) || val('p-hora'));
+      return '<div class="h-fila"><b>' + esc(nombre(S.cfg.redes, r)) + '</b><input type="date" id="h-fecha-' + r + '" data-hfecha="' + r + '" value="' + esc(f) + '" aria-label="Fecha en ' + esc(nombre(S.cfg.redes, r)) + '">' +
+        '<input type="time" id="h-hora-' + r + '" data-hhora="' + r + '" value="' + esc(h) + '" aria-label="Hora en ' + esc(nombre(S.cfg.redes, r)) + '"></div>';
+    }).join('');
+    caja.querySelectorAll('input').forEach(function(i){ i.oninput = function(){ tocado[i.getAttribute('data-hfecha') ? i.getAttribute('data-hfecha') + '|f' : i.getAttribute('data-hhora') + '|h'] = true; }; });
+  };
+  document.querySelectorAll('#p-redes input').forEach(function(x){ x.onchange = pintarH; });
+  el('p-fecha').addEventListener('input', pintarH);
+  el('p-hora').addEventListener('input', function(){ tocado._general = true; pintarH(); });
+  pintarH();
 }
 
 // Versiones del mismo contenido en otras redes: abrirlas o agregar una red nueva.
