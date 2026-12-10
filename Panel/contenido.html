@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Contenido">
 <link rel="icon" href="app/icono-contenido-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- Panel Contenido (v5, 2026-12-09): planeador de redes sociales. v5: horario distinto por red al crear un contenido en varias redes (con la hora sugerida de cada red, que Admin fija en Balance → Metas) y botón Publicar desde el panel en Facebook e Instagram: la publicación sale sola a su fecha y hora (API contenido-v5 / redes-v2); si falla, se reintenta desde Por programar. v4.2: Facebook ya no da alcance por publicación; se muestran las vistas. v4.1: arregla los botones Conectar y Actualizar ahora de Facebook e Instagram. v4: conexión de solo lectura con Facebook e Instagram en Balance
+<!-- Panel Contenido (v5, 2026-12-09): planeador de redes sociales. v5: si el Gestor de redes cambia el contenido de algo aprobado, regresa a revisión (lo avisa). Horario distinto por red al crear un contenido en varias redes (con la hora sugerida de cada red, que Admin fija en Balance → Metas) y botón Publicar desde el panel en Facebook e Instagram: la publicación sale sola a su fecha y hora (API contenido-v5 / redes-v2); si falla, se reintenta desde Por programar. v4.2: Facebook ya no da alcance por publicación; se muestran las vistas. v4.1: arregla los botones Conectar y Actualizar ahora de Facebook e Instagram. v4: conexión de solo lectura con Facebook e Instagram en Balance
      (Admin conecta; Admin y Gestor de redes actualizan, ligan cada post real con el plan y marcan si llevó pago), regreso de Facebook
      al panel con ?code y ?state, avisos de Meta en Sugerencias. API: /api/redes/* (redes.js). v3: acceso de Gestor de redes (ya no Gestor Web), vista Por programar
      con el paquete para copiar y el botón Ya la programé, aviso de cuándo se acaba lo programado. v2: varias redes por contenido y metas.
@@ -889,7 +889,7 @@ function editarPub(id, fechaNueva){
       return '<label data-n="' + esc((m.nombre + ' ' + m.especie + ' ' + m.producto).toLowerCase()) + '"><input type="checkbox" value="' + m.id + '"' + (sel.indexOf(m.id) >= 0 ? ' checked' : '') + '> ' + esc(m.nombre) + (m.ultimo_uso ? '' : ' <span class="chip">sin usar</span>') + '</label>';
     }).join('') + '</div>' : '<p class="vacio">Aún no hay archivos en la Biblioteca.</p>', true) +
     campo('Responsable', '<input id="p-resp" type="text" maxlength="80" value="' + esc(p.responsable || '') + '">') +
-    campo('Estado', '<select id="p-estado">' + opciones(estados, p.estado) + '</select>') +
+    campo('Estado', '<select id="p-estado">' + opciones(estados, p.estado) + '</select>', false, !esAdmin && ['aprobada', 'programada'].indexOf(p.estado) >= 0 ? 'Si cambias el texto, los archivos, el formato o la red, regresa a revisión.' : '') +
     campo('Notas', '<input id="p-notas" type="text" maxlength="2000" value="' + esc(p.notas || '') + '">', true) +
     campo('Alcance', '<input id="p-alcance" type="number" min="0" inputmode="numeric" value="' + (r.alcance != null ? r.alcance : '') + '">') +
     campo('Interacciones', '<input id="p-inter" type="number" min="0" inputmode="numeric" value="' + (r.interacciones != null ? r.interacciones : '') + '">') +
@@ -917,7 +917,8 @@ function editarPub(id, fechaNueva){
       if (redesSel.some(function(r){ return !body.horarios[r].fecha; })) return Promise.reject(new Error('Pon la fecha de cada red.'));
     }
     return api(id ? 'PATCH' : 'POST', '/publicaciones' + (id ? '/' + id : ''), body).then(function(j){
-      if (id) return 'Publicación guardada';
+      if (id) return j.publicacion && j.publicacion.estado === 'revision' && ['aprobada', 'programada'].indexOf(p.estado) >= 0
+        ? 'Guardada. Como cambió el contenido, regresó a revisión para que Admin la apruebe otra vez' : 'Publicación guardada';
       var n = (j.publicaciones || []).length;
       return n > 1 ? 'Contenido creado en ' + n + ' redes' : 'Publicación creada';
     });
