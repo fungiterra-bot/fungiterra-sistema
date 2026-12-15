@@ -893,13 +893,8 @@ function fbInfoDesc(desc){
 function fbPrecioLista(info,cant,tabla){
   var tb=(tabla&&tabla[info.m])?tabla:FB_2027;var a=tb[info.m][info.p][info.c];
   var pr=a[Math.min(getRango(cant),a.length-1)]+fbExtra(info.p,info.logo,info.orif,tb===FB);
-  if(tb===FB){
-    // v24: el precio 2026 era sin IVA; se le suma el IVA para que todo quede con IVA incluido.
-    // Si la lista 2027 (ya con IVA) sale más barata, se usa esa: al cliente antiguo nunca le sale peor.
-    pr=redondea2(pr*1.16);
-    var b=FB_2027[info.m][info.p][info.c];var p27=b[Math.min(getRango(cant),b.length-1)]+fbExtra(info.p,info.logo,info.orif,false);
-    if(p27<pr)pr=p27;
-  }
+  // v24: clientes antiguos (hasta el 31 dic 2026): precio del catálogo 2026 original tal cual,
+  // tomado como precio completo con IVA incluido. MC y Básica no existían: van con la lista 2027.
   return pr;
 }
 function iguales(a,b){return Math.abs(a-b)<0.006;}
@@ -1506,7 +1501,7 @@ function fbBuscarPrecio(silencioso){
   var txt='Rango '+RANGOS_LBL[getRango(cant)]+' → '+fmx(precio)+'/pza'+(ex?' (incluye '+fmx(ex)+' de extras)':'');
   if(tp==='antiguo'){
     var p27=fbPrecioLista(info,cant,FB_2027);
-    txt+=p27>precio+0.004?' · Precio 2026 + IVA respetado; desde el 1 de enero: '+fmx(p27):' · Ya es el precio 2027 (más bajo que 2026 + IVA)';
+    txt+=p27>precio+0.004?' · Precio 2026 respetado (IVA incluido); desde el 1 de enero: '+fmx(p27):p27<precio-0.004?' · Precio 2026 respetado; desde el 1 de enero baja a '+fmx(p27):' · Este precio no cambia en 2027';
   }else txt+=' · Lista 2027';
   nota.className='note';
   nota.textContent=txt;

@@ -9,6 +9,6 @@ Sistema de cotizaciones y repositorio Fungiterra
 - Sección nueva **FungiBolsa Básica** (sin filtro) = sencilla − $1.25; solo sencilla, sin logo.
 - Especiales = sencilla + prima fija (opaca +4.50 / +7.00 / +9.50; transparente +5.75 / +8.25 / +10.75).
 - Logo +$2.25 opaca / +$3.00 transparente (antes $2.00 / $2.50 sin IVA); orificio modificado +$0.50.
-- Clientes antiguos (hasta el 31 dic 2026): su precio 2026 + IVA, o el de la lista 2027 si sale más barato; todo queda con IVA incluido.
+- Clientes antiguos (hasta el 31 dic 2026): precio del catálogo 2026 original tal cual, tomado como precio con IVA incluido (logo $2.00 / $2.50). MC y Básica van con la lista 2027.
 - El IVA se desglosa en un renglón del cuadro de totales: "Incluye IVA 16% (FungiBolsas)".
 - Primero se publica en `cotizadorD_prueba.html` para revisarlo; después pasa a `cotizadorD.html`.
