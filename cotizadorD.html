@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cotizador Fungiterra v23</title>
+<title>Cotizador Fungiterra v24</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -256,7 +256,7 @@ textarea{resize:vertical;min-height:60px}
 </script>
 
 <header>
-  <div><h1>🍄 Sistema Fungiterra</h1><div class="header-sub">Cotizador · Generador de IDs · Cotización formal · v23</div></div>
+  <div><h1>🍄 Sistema Fungiterra</h1><div class="header-sub">Cotizador · Generador de IDs · Cotización formal · v24</div></div>
   <a id="link-repositorio" href="https://fungiterra-bot.github.io/fungiterra-sistema/repositorioD.html" target="_blank" style="color:rgba(255,255,255,.85);font-size:12px;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:6px 14px;font-family:var(--sans);font-weight:500;transition:all .2s;background:rgba(255,255,255,.08)" onmouseover="this.style.background='rgba(255,255,255,.18)'" onmouseout="this.style.background='rgba(255,255,255,.08)'">📋 Repositorio →</a>
 </header>
 
@@ -391,7 +391,7 @@ textarea{resize:vertical;min-height:60px}
           <button class="socio-pill" data-tp="antiguo" onclick="selTipoPrecio('antiguo')">Cliente antiguo</button>
         </div>
         <input type="hidden" id="m2-tipoprecio-val" value="">
-        <div class="note" id="tp-nota" style="margin-top:4px">Nuevo: lista ajustada (sin IVA). Antiguo: se le respeta el precio actual hasta el 31 de diciembre de 2026.</div>
+        <div class="note" id="tp-nota" style="margin-top:4px">Nuevo: lista 2027, IVA incluido. Antiguo: se le respeta el precio actual hasta el 31 de diciembre de 2026.</div>
       </div>
       <div class="g2">
         <div><label>Nombre del cliente</label><input type="text" id="cli-nom" placeholder="Nombre del cliente" oninput="autocompletarCliente(this.value)"></div>
@@ -434,7 +434,7 @@ textarea{resize:vertical;min-height:60px}
     <div class="card">
       <div class="ct">FungiBolsaMX</div>
       <div class="g5">
-        <div><label>Modelo</label><select id="fb-mod"><option value="G">G (9.5L)</option><option value="M">M (6.5L)</option><option value="C">C (3.5L)</option><option value="EC">EC (1.5L)</option></select></div>
+        <div><label>Modelo</label><select id="fb-mod"><option value="G">G (9.5L)</option><option value="M">M (6.5L)</option><option value="MC">MC (5L)</option><option value="C">C (3.5L)</option><option value="EC">EC (1.5L)</option></select></div>
         <div><label>Plástico</label><select id="fb-plas"><option value="opaco">Opaco</option><option value="transparente">Transparente</option></select></div>
         <div><label>Configuración</label><select id="fb-conf"><option value="1f">1 Filtro</option><option value="2f">2 Filtros</option><option value="1fp">Filtro + Puerto</option><option value="2fp">2 Filtros + Puerto</option></select></div>
         <div><label>Tipo de filtro</label>
@@ -447,7 +447,7 @@ textarea{resize:vertical;min-height:60px}
         <div><label>Cantidad</label><input type="number" id="fb-cant" min="1" value="50"></div>
       </div>
       <div style="display:flex;gap:16px;flex-wrap:wrap;margin:2px 0 10px;font-size:12px;color:#1a3a5c">
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin:0"><input type="checkbox" id="fb-logo" style="width:auto;margin:0" onchange="fbBuscarPrecio(true)"> Con logo (+$2.00 opaca / +$2.50 transparente)</label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin:0"><input type="checkbox" id="fb-logo" style="width:auto;margin:0" onchange="fbBuscarPrecio(true)"> Con logo (+$2.25 opaca / +$3.00 transparente)</label>
         <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin:0"><input type="checkbox" id="fb-orif" style="width:auto;margin:0" onchange="fbBuscarPrecio(true)"> Altura de orificio modificada (+$0.50)</label>
       </div>
       <div class="g2">
@@ -459,6 +459,22 @@ textarea{resize:vertical;min-height:60px}
       </div>
       <span class="note" id="fb-nota"></span>
       <div style="margin-top:12px" id="fb-lista"></div>
+    </div>
+
+    <div class="card">
+      <div class="ct">FungiBolsa Básica</div>
+      <div class="note" style="margin-bottom:8px">Bolsa esterilizable sin filtro, para sustrato pasteurizado, tapón de algodón o el sistema de intercambio de aire del cliente. Precio = FungiBolsa sencilla − $1.25. Solo sencilla, sin logo.</div>
+      <div class="g5">
+        <div><label>Modelo</label><select id="fbb-mod"><option value="G">G (9.5L)</option><option value="M">M (6.5L)</option><option value="MC">MC (5L)</option><option value="C">C (3.5L)</option><option value="EC">EC (1.5L)</option></select></div>
+        <div><label>Plástico</label><select id="fbb-plas"><option value="opaco">Opaco</option><option value="transparente">Transparente</option></select></div>
+        <div><label>Cantidad</label><input type="number" id="fbb-cant" min="1" value="50"></div>
+        <div><label>Precio unitario ($)</label><input type="number" id="fbb-precio" step="0.01" placeholder="0.00"></div>
+        <div style="display:flex;align-items:flex-end;gap:8px">
+          <button class="btn btn-g btn-sm" onclick="fbbBuscarPrecio()">Buscar precio</button>
+          <button class="btn btn-g btn-sm" onclick="fbbAgregar()">+ Agregar</button>
+        </div>
+      </div>
+      <span class="note" id="fbb-nota"></span>
     </div>
 
     <div class="card">
@@ -608,6 +624,10 @@ textarea{resize:vertical;min-height:60px}
               <span style="font-weight:700;color:#1a3a5c">SUBTOTAL</span>
               <span id="cf-subtotal" style="font-weight:700;color:#1a3a5c;font-family:var(--mono)">$0.00</span>
             </div>
+            <div class="cf-tot-row" id="cf-iva-row" style="display:none">
+              <span style="font-weight:600;color:#555">IVA 16%</span>
+              <span id="cf-iva" style="color:#555;font-family:var(--mono)">$0.00</span>
+            </div>
             <div class="cf-tot-row envio">
               <span style="font-weight:600;color:#555">ENVÍO</span>
               <input class="cf-tot-input" id="cf-envio-val" value="$0.00" oninput="recalcTotal()">
@@ -617,7 +637,7 @@ textarea{resize:vertical;min-height:60px}
               <span id="cf-total" style="font-family:var(--mono)">$0.00</span>
             </div>
           </div>
-          <div id="cf-sin-iva" style="display:none;font-size:11px;color:#1a3a5c;font-weight:600;padding:5px 2px 0">Precios de FungiBolsas sin IVA incluido. Si requieres factura, se agrega el 16% de IVA.</div>
+          <div id="cf-sin-iva" style="display:none;font-size:11px;color:#1a3a5c;font-weight:600;padding:5px 2px 0">Precios con IVA incluido.</div>
         </div>
       </div>
 
@@ -706,10 +726,11 @@ textarea{resize:vertical;min-height:60px}
         <div id="m4-filas" style="background:white;border:1px solid #dde3e8;border-top:none"></div>
         <div style="border:1px solid #dde3e8;border-top:none;border-radius:0 0 8px 8px;overflow:hidden">
           <div class="m4-tot-row subtotal"><span>SUBTOTAL</span><span id="m4-subtotal" style="font-family:var(--mono)"></span></div>
+          <div class="m4-tot-row" id="m4-iva-row" style="display:none"><span style="color:#555;font-weight:600">IVA 16%</span><span id="m4-iva" style="font-family:var(--mono);color:#555"></span></div>
           <div class="m4-tot-row"><span style="color:#555;font-weight:600">ENVÍO</span><span id="m4-envio" style="font-family:var(--mono)"></span></div>
           <div class="m4-tot-row total"><span>TOTAL</span><span id="m4-total" style="font-family:var(--mono)"></span></div>
         </div>
-        <div id="m4-sin-iva" style="display:none;font-size:11px;color:#1a3a5c;font-weight:600;padding:5px 2px 0">Precios de FungiBolsas sin IVA incluido. Si requieres factura, se agrega el 16% de IVA.</div>
+        <div id="m4-sin-iva" style="display:none;font-size:11px;color:#1a3a5c;font-weight:600;padding:5px 2px 0">Precios con IVA incluido.</div>
       </div>
     </div>
 
@@ -832,13 +853,21 @@ if(MODO_PRUEBA){
   });
 }
 
-// ─── v21 (8 dic 2026): lista ajustada de FungiBolsas, precios SIN IVA ───
+// ─── v24 (15 dic 2026): lista 2027 CON IVA INCLUIDO ───
+// FB_2027: precios por pieza con IVA incluido, 5 tramos (1-50, 51-100, 101-500, 501-999, 1,000+).
+// Modelos G, M, MC (Mediana corta 20x38x15), C, EC. Especiales = sencilla + prima fija
+// (opaca +4.50 / +7.00 / +9.50; transparente +5.75 / +8.25 / +10.75).
+// FungiBolsa Básica (sin filtro) = sencilla − $1.25; solo sencilla, sin logo.
+// La cotización muestra el total con IVA y el desglose del IVA solo de las partidas que lo llevan (FungiBolsas).
+// Si un cliente no quiere IVA, se maneja por fuera; el cotizador siempre muestra el precio con IVA.
+// FB (tabla 2026, sin IVA) queda solo para clientes antiguos hasta el 31 dic 2026.
+// ─── v21 (8 dic 2026): lista ajustada de FungiBolsas, precios SIN IVA (reemplazada en v24) ───
 // FB_2027 ahora es la lista ajustada: lista 2027 −13.5% sin bajar del catálogo 2026; especiales
 // (2 filtros, puerto) al precio de la lista 2027. Si el cliente pide factura se suma 16% a mano.
 // Clientes nuevos: lista 2027 desde ya. Clientes antiguos: precio actual (FB) hasta el 31 dic 2026;
 // desde el 1 ene 2027 todos con la lista 2027. FB_TRANSICION (mitad del aumento) queda lista para
 // el precio de la membresía Intermedia; todavía no se usa.
-var FB_2027={"M":{"transparente":{"1f":[9,8.5,7.5,7.25],"2f":[13,12.75,12.5,12.25],"1fp":[15,14.75,14.5,14.25],"2fp":[17,16.75,16.5,16.25]},"opaco":{"1f":[7.5,7,6.5,6.25],"2f":[10.75,10.5,10.25,10],"1fp":[12.75,12.5,12.25,12],"2fp":[14.25,14,13.75,13.5]}},"G":{"transparente":{"1f":[11,10.5,8.5,8.25],"2f":[15,14.5,13.75,13.5],"1fp":[17,16.5,15.75,15.5],"2fp":[19,18.5,17.75,17.5]},"opaco":{"1f":[9.5,9,8.5,8.25],"2f":[12.5,12,11.5,11.25],"1fp":[14.5,14,13.5,13.25],"2fp":[16,15.5,15,14.75]}},"C":{"transparente":{"1f":[8,7.75,6,5.75],"2f":[12,11.75,11,10.75],"1fp":[14,13.75,13,12.75],"2fp":[16,15.75,15,14.75]},"opaco":{"1f":[6.5,6.25,6,5.75],"2f":[9.5,9.25,9,8.75],"1fp":[11.5,11.25,11,10.75],"2fp":[13,12.75,12.5,12.25]}},"EC":{"transparente":{"1f":[7.25,7,5.5,5.25],"2f":[11.25,11,10.25,10],"1fp":[13.25,13,12.25,12],"2fp":[15.25,15,14.25,14]},"opaco":{"1f":[5.75,5.5,5.25,5],"2f":[8.75,8.5,8.25,8],"1fp":[10.75,10.5,10.25,10],"2fp":[12.25,12,11.75,11.5]}}};
+var FB_2027={"G":{"opaco":{"1f":[9.5,9,8.75,8.5,8.25],"2f":[14.0,13.5,13.25,13.0,12.75],"1fp":[16.5,16,15.75,15.5,15.25],"2fp":[19.0,18.5,18.25,18.0,17.75]},"transparente":{"1f":[12,11.5,10.5,10,9.75],"2f":[17.75,17.25,16.25,15.75,15.5],"1fp":[20.25,19.75,18.75,18.25,18.0],"2fp":[22.75,22.25,21.25,20.75,20.5]}},"M":{"opaco":{"1f":[7.5,7,6.75,6.5,6.25],"2f":[12.0,11.5,11.25,11.0,10.75],"1fp":[14.5,14,13.75,13.5,13.25],"2fp":[17.0,16.5,16.25,16.0,15.75]},"transparente":{"1f":[9.5,9,8.75,8.5,8.25],"2f":[15.25,14.75,14.5,14.25,14.0],"1fp":[17.75,17.25,17.0,16.75,16.5],"2fp":[20.25,19.75,19.5,19.25,19.0]}},"MC":{"opaco":{"1f":[7,6.75,6.5,6.25,6],"2f":[11.5,11.25,11.0,10.75,10.5],"1fp":[14,13.75,13.5,13.25,13],"2fp":[16.5,16.25,16.0,15.75,15.5]},"transparente":{"1f":[8.75,8.25,8,7.75,7.5],"2f":[14.5,14.0,13.75,13.5,13.25],"1fp":[17.0,16.5,16.25,16.0,15.75],"2fp":[19.5,19.0,18.75,18.5,18.25]}},"C":{"opaco":{"1f":[6.5,6.25,6,5.85,5.7],"2f":[11.0,10.75,10.5,10.35,10.2],"1fp":[13.5,13.25,13,12.85,12.7],"2fp":[16.0,15.75,15.5,15.35,15.2]},"transparente":{"1f":[8.25,8,7.15,7,6.85],"2f":[14.0,13.75,12.9,12.75,12.6],"1fp":[16.5,16.25,15.4,15.25,15.1],"2fp":[19.0,18.75,17.9,17.75,17.6]}},"EC":{"opaco":{"1f":[5.75,5.5,5.25,5.1,4.95],"2f":[10.25,10.0,9.75,9.6,9.45],"1fp":[12.75,12.5,12.25,12.1,11.95],"2fp":[15.25,15.0,14.75,14.6,14.45]},"transparente":{"1f":[7.5,7.25,6.4,6.25,6.1],"2f":[13.25,13.0,12.15,12.0,11.85],"1fp":[15.75,15.5,14.65,14.5,14.35],"2fp":[18.25,18.0,17.15,17.0,16.85]}}};
 var FB_TRANSICION={"M":{"transparente":{"1f":[9,8.75,7.75,7.5],"2f":[12.5,12.25,11.75,11.5],"1fp":[14.5,14.25,13.75,13.5],"2fp":[16.25,16,15.5,15.25]},"opaco":{"1f":[7.75,7.25,7,6.75],"2f":[10.75,10.25,10,9.75],"1fp":[12.75,12.25,12,11.75],"2fp":[14.25,13.75,13.75,13.25]}},"G":{"transparente":{"1f":[11,10.5,9.25,9],"2f":[14.5,14,13.5,13.25],"1fp":[16.5,16,15.5,15.25],"2fp":[18.25,17.75,17.25,17]},"opaco":{"1f":[9.5,9,8.5,8.25],"2f":[12.5,12,11.5,11.25],"1fp":[14.5,14,13.5,13.25],"2fp":[16,15.5,15,14.75]}},"C":{"transparente":{"1f":[8,7.75,6.5,6.25],"2f":[11.5,11.25,10.75,10.75],"1fp":[13.5,13.25,12.75,12.5],"2fp":[15.25,15,14.5,14.5]},"opaco":{"1f":[6.5,6.25,6,5.75],"2f":[9.5,9.25,9,8.75],"1fp":[11.5,11.25,11,10.75],"2fp":[13,12.75,12.5,12.25]}},"EC":{"transparente":{"1f":[7.25,7,5.75,5.5],"2f":[10,9.75,9.25,9],"1fp":[12,11.75,11.25,11],"2fp":[13.75,13.5,13,12.75]},"opaco":{"1f":[5.75,5.5,5.25,5],"2f":[8.75,8.5,8.25,8],"1fp":[10.75,10.5,10.25,10],"2fp":[12.25,12,11.75,11.5]}}};
 var FECHA_CAMBIO_ANTIGUOS='2027-01-01';
 function hoyISO(){
@@ -850,19 +879,33 @@ function antesDelCambio(iso){return (iso||hoyISO())<FECHA_CAMBIO_ANTIGUOS;}
 function tipoPrecioElegido(){var e=document.getElementById('m2-tipoprecio-val');return e?e.value:'';}
 function tpEfectivo(){return antesDelCambio()?tipoPrecioElegido():'nuevo';}
 function fbTabla(tp){return tp==='antiguo'?FB:FB_2027;}
-function fbExtra(plas,logo,orif){return (logo?(plas==='opaco'?2:2.5):0)+(orif?0.5:0);}
+function fbExtra(plas,logo,orif,antiguo){return (logo?(antiguo?(plas==='opaco'?2:2.5):(plas==='opaco'?2.25:3)):0)+(orif?0.5:0);}
+var FB_DESC_BASICA=1.25;
+var RANGOS_LBL=['1–50','51–100','101–500','501–999','1,000+'];
 var FB_CONF_LBL={'1f':'1 Filtro','2f':'2 Filtros','1fp':'Filtro+Puerto','2fp':'2 Filtros+Puerto'};
 var FB_CONF_KEY={'1 Filtro':'1f','2 Filtros':'2f','Filtro+Puerto':'1fp','2 Filtros+Puerto':'2fp'};
 // Lee una línea de FungiBolsa a partir de su descripción ("FB Mod.M transparente — 2 Filtros 2µm (azul) + Logo")
 function fbInfoDesc(desc){
-  var m=/^FB Mod\.(G|M|C|EC) (opaco|transparente) — (2 Filtros\+Puerto|Filtro\+Puerto|2 Filtros|1 Filtro)/.exec(desc||'');
+  var m=/^FB Mod\.(G|MC|M|C|EC) (opaco|transparente) — (2 Filtros\+Puerto|Filtro\+Puerto|2 Filtros|1 Filtro)/.exec(desc||'');
   if(!m)return null;
   return {m:m[1],p:m[2],c:FB_CONF_KEY[m[3]],logo:/\+ Logo/.test(desc),orif:/\+ Orificio modificado/.test(desc)};
 }
-function fbPrecioLista(info,cant,tabla){return tabla[info.m][info.p][info.c][getRango(cant)]+fbExtra(info.p,info.logo,info.orif);}
+function fbPrecioLista(info,cant,tabla){
+  var tb=(tabla&&tabla[info.m])?tabla:FB_2027;var a=tb[info.m][info.p][info.c];
+  var pr=a[Math.min(getRango(cant),a.length-1)]+fbExtra(info.p,info.logo,info.orif,tb===FB);
+  // v24: clientes antiguos (hasta el 31 dic 2026): precio del catálogo 2026 original tal cual,
+  // tomado como precio completo con IVA incluido. MC y Básica no existían: van con la lista 2027.
+  return pr;
+}
 function iguales(a,b){return Math.abs(a-b)<0.006;}
 // v21: ¿la cotización formal lleva FungiBolsas? (para la leyenda "sin IVA")
-function hayFBenFilas(){var h=false;document.querySelectorAll('.cf-fila').forEach(function(f){var i=f.querySelector('input');if(i&&/^FB Mod\./.test(i.value.trim()))h=true;});return h;}
+var RE_FB=/^FB (Mod\.|Básica)/;
+function hayFBenFilas(){var h=false;document.querySelectorAll('.cf-fila').forEach(function(f){var i=f.querySelector('input');if(i&&RE_FB.test(i.value.trim()))h=true;});return h;}
+// v24: desglose del IVA solo de las partidas que lo llevan (FungiBolsas)
+function totalFBenFilas(){var s=0;document.querySelectorAll('.cf-fila').forEach(function(f){var ins=f.querySelectorAll('input');if(ins[0]&&RE_FB.test(ins[0].value.trim()))s+=(parseFloat(ins[1].value)||0)*(parseMonto(ins[2].value)||0);});return s;}
+function ivaDe(totFB){return redondea2(totFB-totFB/1.16);}
+function textoIVA(totFB){return 'Precios de FungiBolsas con IVA incluido.';}
+function mostrarIVA(pref){var row=document.getElementById(pref+'-iva-row');if(row)row.style.display='none';} // v24: sin desglose de IVA (decisión 15 dic)
 
 function selTipoPrecio(v){
   document.getElementById('m2-tipoprecio-val').value=v;
@@ -1097,7 +1140,7 @@ var FB={G:{opaco:{'1f':[9.5,9,8.5,8.25],'2f':[12.5,12,11.5,11.25],'1fp':[14.5,14
 
 function fmx(n){return '$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function parseMonto(s){return parseFloat((s||'').replace(/[$,]/g,''))||0;}
-function getRango(c){return c<=50?0:c<=100?1:c<=500?2:3;}
+function getRango(c){return c<=50?0:c<=100?1:c<=500?2:c<=999?3:4;}
 function getSocio(p){return document.getElementById(p+'-socio').value||'V';}
 
 var _modoActual=1;
@@ -1453,15 +1496,14 @@ function fbBuscarPrecio(silencioso){
   if(fbFaltaTipoPrecio(silencioso))return;
   var tp=tpEfectivo(),info={m:m,p:p,c:c,logo:document.getElementById('fb-logo').checked,orif:document.getElementById('fb-orif').checked};
   var cant=parseInt(document.getElementById('fb-cant').value)||1,precio=fbPrecioLista(info,cant,fbTabla(tp));
-  var ex=fbExtra(p,info.logo,info.orif),nota=document.getElementById('fb-nota');
+  var ex=fbExtra(p,info.logo,info.orif,tp==='antiguo'&&!!FB[m]),nota=document.getElementById('fb-nota');
   document.getElementById('fb-precio').value=precio.toFixed(2);
-  var txt='Rango '+['1–50','51–100','101–500','500+'][getRango(cant)]+' → '+fmx(precio)+'/pza'+(ex?' (incluye '+fmx(ex)+' de extras)':'');
+  var txt='Rango '+RANGOS_LBL[getRango(cant)]+' → '+fmx(precio)+'/pza'+(ex?' (incluye '+fmx(ex)+' de extras)':'');
   if(tp==='antiguo'){
     var p27=fbPrecioLista(info,cant,FB_2027);
-    txt+=p27>precio+0.004?' · Precio 2026 respetado; desde el 1 de enero: '+fmx(p27):' · Este precio no cambia en 2027';
+    txt+=p27>precio+0.004?' · Precio 2026 respetado (IVA incluido); desde el 1 de enero: '+fmx(p27):p27<precio-0.004?' · Precio 2026 respetado; desde el 1 de enero baja a '+fmx(p27):' · Este precio no cambia en 2027';
   }else txt+=' · Lista 2027';
   nota.className='note';
-  if(cant>1000){txt+=' — ⚠️ Más de 1,000 piezas: se cotiza aparte (este es solo precio de referencia)';nota.className='note warn';}
   nota.textContent=txt;
 }
 function fbAgregar(){
@@ -1476,6 +1518,21 @@ function fbAgregar(){
   document.getElementById('fb-precio').value='';document.getElementById('fb-nota').textContent='';renderFBLista();
 }
 function fbEliminar(i){fbItems.splice(i,1);renderFBLista();}
+// v24: FungiBolsa Básica (sin filtro) = sencilla 2027 − $1.25 (no existía en 2026: siempre lista 2027)
+function fbbPrecio(m,p,cant){return redondea2(FB_2027[m][p]['1f'][getRango(cant)]-FB_DESC_BASICA);}
+function fbbBuscarPrecio(){
+  var m=document.getElementById('fbb-mod').value,p=document.getElementById('fbb-plas').value,cant=parseInt(document.getElementById('fbb-cant').value)||1;
+  var pr=fbbPrecio(m,p,cant);document.getElementById('fbb-precio').value=pr.toFixed(2);
+  document.getElementById('fbb-nota').textContent='Rango '+RANGOS_LBL[getRango(cant)]+' → '+fmx(pr)+'/pza · Lista 2027, IVA incluido';
+}
+function fbbAgregar(){
+  var m=document.getElementById('fbb-mod').value,p=document.getElementById('fbb-plas').value;
+  var cant=parseInt(document.getElementById('fbb-cant').value),precio=parseFloat(document.getElementById('fbb-precio').value);
+  if(isNaN(precio)&&cant>0){precio=fbbPrecio(m,p,cant);}
+  if(isNaN(cant)||cant<=0||isNaN(precio)||precio<=0){alert('Datos inválidos');return;}
+  fbItems.push({desc:'FB Básica Mod.'+m+' '+p+' — sin filtro',cant:cant,precio:precio,total:cant*precio});
+  document.getElementById('fbb-precio').value='';document.getElementById('fbb-nota').textContent='';renderFBLista();
+}
 function renderFBLista(){
   var el=document.getElementById('fb-lista');
   el.innerHTML=fbItems.length?'<div style="font-size:10px;color:#9ca3af;margin-bottom:6px;text-transform:uppercase">Bolsas</div>'+fbItems.map((it,i)=>'<div class="item-row"><div class="item-desc">'+it.desc+'<div class="item-sub">'+it.cant+' × '+fmx(it.precio)+'</div></div><div class="item-price">'+fmx(it.total)+'</div><button class="btn-del" onclick="fbEliminar('+i+')">×</button></div>').join(''):'';
@@ -1767,7 +1824,7 @@ function limpiarCotizacion(){
   ['m2-origen','m2-origen-det'].forEach(function(i){var e=document.getElementById(i);if(e)e.value='';});
   document.getElementById('m2-tipoprecio-val').value='';
   document.querySelectorAll('#m2-tipoprecio .socio-pill').forEach(function(b){b.classList.remove('active');});
-  document.getElementById('tp-nota').textContent='Nuevo: lista ajustada (sin IVA). Antiguo: se le respeta el precio actual hasta el 31 de diciembre de 2026.';
+  document.getElementById('tp-nota').textContent='Nuevo: lista 2027, IVA incluido. Antiguo: se le respeta el precio actual hasta el 31 de diciembre de 2026.';
   mostrarToast('✓ Campos limpios — lista para una nueva cotización');
   showTab2('cot');
 }
@@ -1780,8 +1837,9 @@ function copiarWA(){
   if(idActual())txt+='ID de compra: *'+idActual()+'*\n';
   txt+='\n*PRODUCTOS*\n';
   t.todos.forEach(i=>{txt+='• '+i.desc+'\n  '+i.cant+' × $'+i.precio.toFixed(2)+' = $'+i.total.toFixed(2)+'\n';});
+  var _fbT=t.todos.filter(function(i){return RE_FB.test(i.desc);}).reduce(function(a,i){return a+i.total;},0);
   txt+='\nSubtotal: $'+t.sub.toFixed(2)+'\nEnvío'+(pak?' ('+pak+')':'')+': $'+t.envio.toFixed(2)+'\n*TOTAL: $'+t.tot.toFixed(2)+'*\n';
-  if(t.todos.some(function(i){return /^FB Mod\./.test(i.desc);}))txt+='_Precios de FungiBolsas sin IVA incluido. Si requieres factura, se agrega el 16% de IVA._\n';
+  if(_fbT>0)txt+='_'+textoIVA()+'_\n';
   txt+='\n';
   if(sd.clabe||sd.cuenta)txt+='*Datos de pago:*\n'+sd.nombre+'\n'+sd.banco+'\n'+(sd.clabe?'CLABE: '+sd.clabe+'\n':'')+(sd.tarjeta?etiquetaTarjeta(sd)+': '+sd.tarjeta+'\n':'')+(sd.cuenta?'Cuenta: '+sd.cuenta+'\n':'')+(idActual()?'Concepto: *'+idActual()+'* + tu nombre\n':'');
   if(t.todos.some(function(i){return RE_PRODUCTO_VIVO.test(i.desc);}))
@@ -1815,6 +1873,7 @@ function poblarFormal(){
   document.getElementById('cf-subtotal').textContent=fmx(t.sub);
   document.getElementById('cf-envio-val').value=fmx(t.envio);
   document.getElementById('cf-total').textContent=fmx(t.tot);
+  calcFilas(); // v24: subtotal sin IVA y renglón de IVA
   var socio=getSocio('m2'),sd=datosSocio(socio);
   if(!_datosPagoCargados){ cargarDatosPago(); alert('⚠️ No se pudieron cargar los datos de transferencia. Revisa tu conexión o vuelve a iniciar sesión, y regresa a esta pestaña.'); }
   document.getElementById('cf-nombre').value=sd.nombre||'';
@@ -1840,7 +1899,7 @@ function calcFilas(){
   document.getElementById('cf-subtotal').textContent=fmx(sub);
   var envio=parseMonto(document.getElementById('cf-envio-val').value)||0;
   document.getElementById('cf-total').textContent=fmx(sub+envio);
-  var si=document.getElementById('cf-sin-iva');if(si)si.style.display=hayFBenFilas()?'':'none';
+  var si=document.getElementById('cf-sin-iva');if(si){si.style.display=hayFBenFilas()?'':'none';si.textContent=textoIVA();}mostrarIVA('cf');
 }
 function recalcTotal(){calcFilas();}
 // v17: folio vigente — el recién generado o el que se está editando (antes al editar salía vacío / V-000)
@@ -1960,7 +2019,7 @@ function poblarVista4(){
   document.getElementById('m4-subtotal').textContent=fmx(sub);
   document.getElementById('m4-envio').textContent=fmx(envio);
   document.getElementById('m4-total').textContent=fmx(sub+envio);
-  document.getElementById('m4-sin-iva').style.display=hayFBenFilas()?'':'none';
+  var _m4=document.getElementById('m4-sin-iva');_m4.style.display=hayFBenFilas()?'':'none';_m4.textContent=textoIVA();mostrarIVA('m4');
   // Nota, nombre, cargo
   document.getElementById('m4-nota').textContent=g('cf-nota');
   document.getElementById('m4-nombre').textContent=g('cf-nombre');
