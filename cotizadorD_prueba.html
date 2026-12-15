@@ -904,8 +904,8 @@ function hayFBenFilas(){var h=false;document.querySelectorAll('.cf-fila').forEac
 // v24: desglose del IVA solo de las partidas que lo llevan (FungiBolsas)
 function totalFBenFilas(){var s=0;document.querySelectorAll('.cf-fila').forEach(function(f){var ins=f.querySelectorAll('input');if(ins[0]&&RE_FB.test(ins[0].value.trim()))s+=(parseFloat(ins[1].value)||0)*(parseMonto(ins[2].value)||0);});return s;}
 function ivaDe(totFB){return redondea2(totFB-totFB/1.16);}
-function textoIVA(totFB){return 'Precios unitarios con IVA incluido. El IVA solo aplica a FungiBolsas; los demás productos no llevan IVA.';}
-function mostrarIVA(pref){var tot=totalFBenFilas(),row=document.getElementById(pref+'-iva-row');if(!row)return;row.style.display=tot>0?'':'none';document.getElementById(pref+'-iva').textContent=fmx(ivaDe(tot));}
+function textoIVA(totFB){return 'Precios de FungiBolsas con IVA incluido.';}
+function mostrarIVA(pref){var row=document.getElementById(pref+'-iva-row');if(row)row.style.display='none';} // v24: sin desglose de IVA (decisión 15 dic)
 
 function selTipoPrecio(v){
   document.getElementById('m2-tipoprecio-val').value=v;
@@ -1838,7 +1838,7 @@ function copiarWA(){
   txt+='\n*PRODUCTOS*\n';
   t.todos.forEach(i=>{txt+='• '+i.desc+'\n  '+i.cant+' × $'+i.precio.toFixed(2)+' = $'+i.total.toFixed(2)+'\n';});
   var _fbT=t.todos.filter(function(i){return RE_FB.test(i.desc);}).reduce(function(a,i){return a+i.total;},0);
-  txt+='\nSubtotal: $'+(t.sub-ivaDe(_fbT)).toFixed(2)+(_fbT>0?'\nIVA 16%: $'+ivaDe(_fbT).toFixed(2):'')+'\nEnvío'+(pak?' ('+pak+')':'')+': $'+t.envio.toFixed(2)+'\n*TOTAL: $'+t.tot.toFixed(2)+'*\n';
+  txt+='\nSubtotal: $'+t.sub.toFixed(2)+'\nEnvío'+(pak?' ('+pak+')':'')+': $'+t.envio.toFixed(2)+'\n*TOTAL: $'+t.tot.toFixed(2)+'*\n';
   if(_fbT>0)txt+='_'+textoIVA()+'_\n';
   txt+='\n';
   if(sd.clabe||sd.cuenta)txt+='*Datos de pago:*\n'+sd.nombre+'\n'+sd.banco+'\n'+(sd.clabe?'CLABE: '+sd.clabe+'\n':'')+(sd.tarjeta?etiquetaTarjeta(sd)+': '+sd.tarjeta+'\n':'')+(sd.cuenta?'Cuenta: '+sd.cuenta+'\n':'')+(idActual()?'Concepto: *'+idActual()+'* + tu nombre\n':'');
@@ -1896,7 +1896,7 @@ function calcFilas(){
     sub+=total;
     var td=document.getElementById('cft-'+i);if(td)td.textContent=total>0?fmx(total):'—';
   });
-  document.getElementById('cf-subtotal').textContent=fmx(sub-ivaDe(totalFBenFilas()));
+  document.getElementById('cf-subtotal').textContent=fmx(sub);
   var envio=parseMonto(document.getElementById('cf-envio-val').value)||0;
   document.getElementById('cf-total').textContent=fmx(sub+envio);
   var si=document.getElementById('cf-sin-iva');if(si){si.style.display=hayFBenFilas()?'':'none';si.textContent=textoIVA();}mostrarIVA('cf');
@@ -2016,7 +2016,7 @@ function poblarVista4(){
   });
   document.getElementById('m4-filas').innerHTML=html||'<div style="padding:12px;color:#9ca3af;font-size:13px;text-align:center">Sin productos</div>';
   var envio=parseMonto(g('cf-envio-val'));
-  document.getElementById('m4-subtotal').textContent=fmx(sub-ivaDe(totalFBenFilas()));
+  document.getElementById('m4-subtotal').textContent=fmx(sub);
   document.getElementById('m4-envio').textContent=fmx(envio);
   document.getElementById('m4-total').textContent=fmx(sub+envio);
   var _m4=document.getElementById('m4-sin-iva');_m4.style.display=hayFBenFilas()?'':'none';_m4.textContent=textoIVA();mostrarIVA('m4');
