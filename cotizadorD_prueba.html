@@ -624,6 +624,10 @@ textarea{resize:vertical;min-height:60px}
               <span style="font-weight:700;color:#1a3a5c">SUBTOTAL</span>
               <span id="cf-subtotal" style="font-weight:700;color:#1a3a5c;font-family:var(--mono)">$0.00</span>
             </div>
+            <div class="cf-tot-row" id="cf-iva-row" style="display:none">
+              <span style="font-weight:600;color:#555">INCLUYE IVA 16% (FUNGIBOLSAS)</span>
+              <span id="cf-iva" style="color:#555;font-family:var(--mono)">$0.00</span>
+            </div>
             <div class="cf-tot-row envio">
               <span style="font-weight:600;color:#555">ENVÍO</span>
               <input class="cf-tot-input" id="cf-envio-val" value="$0.00" oninput="recalcTotal()">
@@ -722,6 +726,7 @@ textarea{resize:vertical;min-height:60px}
         <div id="m4-filas" style="background:white;border:1px solid #dde3e8;border-top:none"></div>
         <div style="border:1px solid #dde3e8;border-top:none;border-radius:0 0 8px 8px;overflow:hidden">
           <div class="m4-tot-row subtotal"><span>SUBTOTAL</span><span id="m4-subtotal" style="font-family:var(--mono)"></span></div>
+          <div class="m4-tot-row" id="m4-iva-row" style="display:none"><span style="color:#555;font-weight:600">INCLUYE IVA 16% (FUNGIBOLSAS)</span><span id="m4-iva" style="font-family:var(--mono);color:#555"></span></div>
           <div class="m4-tot-row"><span style="color:#555;font-weight:600">ENVÍO</span><span id="m4-envio" style="font-family:var(--mono)"></span></div>
           <div class="m4-tot-row total"><span>TOTAL</span><span id="m4-total" style="font-family:var(--mono)"></span></div>
         </div>
@@ -885,14 +890,27 @@ function fbInfoDesc(desc){
   if(!m)return null;
   return {m:m[1],p:m[2],c:FB_CONF_KEY[m[3]],logo:/\+ Logo/.test(desc),orif:/\+ Orificio modificado/.test(desc)};
 }
-function fbPrecioLista(info,cant,tabla){var tb=(tabla&&tabla[info.m])?tabla:FB_2027;var a=tb[info.m][info.p][info.c];return a[Math.min(getRango(cant),a.length-1)]+fbExtra(info.p,info.logo,info.orif,tb===FB);}
+function fbPrecioLista(info,cant,tabla){
+  var tb=(tabla&&tabla[info.m])?tabla:FB_2027;var a=tb[info.m][info.p][info.c];
+  var pr=a[Math.min(getRango(cant),a.length-1)]+fbExtra(info.p,info.logo,info.orif,tb===FB);
+  if(tb===FB){
+    // v24: el precio 2026 era sin IVA; se le suma el IVA para que todo quede con IVA incluido.
+    // Si la lista 2027 (ya con IVA) sale más barata, se usa esa: al cliente antiguo nunca le sale peor.
+    pr=redondea2(pr*1.16);
+    var b=FB_2027[info.m][info.p][info.c];var p27=b[Math.min(getRango(cant),b.length-1)]+fbExtra(info.p,info.logo,info.orif,false);
+    if(p27<pr)pr=p27;
+  }
+  return pr;
+}
 function iguales(a,b){return Math.abs(a-b)<0.006;}
 // v21: ¿la cotización formal lleva FungiBolsas? (para la leyenda "sin IVA")
 var RE_FB=/^FB (Mod\.|Básica)/;
 function hayFBenFilas(){var h=false;document.querySelectorAll('.cf-fila').forEach(function(f){var i=f.querySelector('input');if(i&&RE_FB.test(i.value.trim()))h=true;});return h;}
 // v24: desglose del IVA solo de las partidas que lo llevan (FungiBolsas)
 function totalFBenFilas(){var s=0;document.querySelectorAll('.cf-fila').forEach(function(f){var ins=f.querySelectorAll('input');if(ins[0]&&RE_FB.test(ins[0].value.trim()))s+=(parseFloat(ins[1].value)||0)*(parseMonto(ins[2].value)||0);});return s;}
-function textoIVA(totFB){var iva=totFB-totFB/1.16;return 'Precios con IVA incluido. FungiBolsas: '+fmx(totFB/1.16)+' + IVA 16% '+fmx(iva)+' = '+fmx(totFB)+'. Los demás productos no llevan IVA.';}
+function ivaDe(totFB){return redondea2(totFB-totFB/1.16);}
+function textoIVA(totFB){return 'Precios con IVA incluido. El IVA solo aplica a FungiBolsas; los demás productos no llevan IVA.';}
+function mostrarIVA(pref){var tot=totalFBenFilas(),row=document.getElementById(pref+'-iva-row');if(!row)return;row.style.display=tot>0?'':'none';document.getElementById(pref+'-iva').textContent=fmx(ivaDe(tot));}
 
 function selTipoPrecio(v){
   document.getElementById('m2-tipoprecio-val').value=v;
@@ -1488,7 +1506,7 @@ function fbBuscarPrecio(silencioso){
   var txt='Rango '+RANGOS_LBL[getRango(cant)]+' → '+fmx(precio)+'/pza'+(ex?' (incluye '+fmx(ex)+' de extras)':'');
   if(tp==='antiguo'){
     var p27=fbPrecioLista(info,cant,FB_2027);
-    txt+=p27>precio+0.004?' · Precio 2026 respetado; desde el 1 de enero: '+fmx(p27):' · Este precio no cambia en 2027';
+    txt+=p27>precio+0.004?' · Precio 2026 + IVA respetado; desde el 1 de enero: '+fmx(p27):' · Ya es el precio 2027 (más bajo que 2026 + IVA)';
   }else txt+=' · Lista 2027';
   nota.className='note';
   nota.textContent=txt;
@@ -1824,8 +1842,9 @@ function copiarWA(){
   if(idActual())txt+='ID de compra: *'+idActual()+'*\n';
   txt+='\n*PRODUCTOS*\n';
   t.todos.forEach(i=>{txt+='• '+i.desc+'\n  '+i.cant+' × $'+i.precio.toFixed(2)+' = $'+i.total.toFixed(2)+'\n';});
-  txt+='\nSubtotal: $'+t.sub.toFixed(2)+'\nEnvío'+(pak?' ('+pak+')':'')+': $'+t.envio.toFixed(2)+'\n*TOTAL: $'+t.tot.toFixed(2)+'*\n';
-  var _fbTot=t.todos.filter(function(i){return RE_FB.test(i.desc);}).reduce(function(a,i){return a+i.total;},0);if(_fbTot>0)txt+='_'+textoIVA(_fbTot)+'_\n';
+  var _fbT=t.todos.filter(function(i){return RE_FB.test(i.desc);}).reduce(function(a,i){return a+i.total;},0);
+  txt+='\nSubtotal: $'+t.sub.toFixed(2)+(_fbT>0?'\nIncluye IVA 16% (FungiBolsas): $'+ivaDe(_fbT).toFixed(2):'')+'\nEnvío'+(pak?' ('+pak+')':'')+': $'+t.envio.toFixed(2)+'\n*TOTAL: $'+t.tot.toFixed(2)+'*\n';
+  if(_fbT>0)txt+='_'+textoIVA()+'_\n';
   txt+='\n';
   if(sd.clabe||sd.cuenta)txt+='*Datos de pago:*\n'+sd.nombre+'\n'+sd.banco+'\n'+(sd.clabe?'CLABE: '+sd.clabe+'\n':'')+(sd.tarjeta?etiquetaTarjeta(sd)+': '+sd.tarjeta+'\n':'')+(sd.cuenta?'Cuenta: '+sd.cuenta+'\n':'')+(idActual()?'Concepto: *'+idActual()+'* + tu nombre\n':'');
   if(t.todos.some(function(i){return RE_PRODUCTO_VIVO.test(i.desc);}))
@@ -1884,7 +1903,7 @@ function calcFilas(){
   document.getElementById('cf-subtotal').textContent=fmx(sub);
   var envio=parseMonto(document.getElementById('cf-envio-val').value)||0;
   document.getElementById('cf-total').textContent=fmx(sub+envio);
-  var si=document.getElementById('cf-sin-iva');if(si){si.style.display=hayFBenFilas()?'':'none';si.textContent=textoIVA(totalFBenFilas());}
+  var si=document.getElementById('cf-sin-iva');if(si){si.style.display=hayFBenFilas()?'':'none';si.textContent=textoIVA();}mostrarIVA('cf');
 }
 function recalcTotal(){calcFilas();}
 // v17: folio vigente — el recién generado o el que se está editando (antes al editar salía vacío / V-000)
@@ -2004,7 +2023,7 @@ function poblarVista4(){
   document.getElementById('m4-subtotal').textContent=fmx(sub);
   document.getElementById('m4-envio').textContent=fmx(envio);
   document.getElementById('m4-total').textContent=fmx(sub+envio);
-  var _m4=document.getElementById('m4-sin-iva');_m4.style.display=hayFBenFilas()?'':'none';_m4.textContent=textoIVA(totalFBenFilas());
+  var _m4=document.getElementById('m4-sin-iva');_m4.style.display=hayFBenFilas()?'':'none';_m4.textContent=textoIVA();mostrarIVA('m4');
   // Nota, nombre, cargo
   document.getElementById('m4-nota').textContent=g('cf-nota');
   document.getElementById('m4-nombre').textContent=g('cf-nombre');
