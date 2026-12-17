@@ -1820,6 +1820,7 @@ function buscarGuiaEnvia(inp){
   const pid=inp.getAttribute("data-buscar-guia");
   const token=inp.getAttribute("data-token");
   const box=document.getElementById("envio-busq-res-"+pid);
+  if(!box) return;
   const q=inp.value.trim();
   if(!q){ box.innerHTML=""; return; }
   if(_guiasEnviaLibres===null){ box.innerHTML="<div style=\"font-size:11px;color:var(--text3);padding:4px 0\">Cargando guías de Envia…</div>"; return; }
@@ -1838,6 +1839,9 @@ function buscarGuiaEnvia(inp){
       +"<button class=\"btn btn-primary\" style=\"font-size:12px;padding:7px 12px\" onclick='confirmarGuiaEnvio("+JSON.stringify(token)+","+JSON.stringify(g.tracking_number)+","+JSON.stringify(g.paqueteria||"")+")'>Vincular</button></div>";
   }).join("");
 }
+// Sin sugerencias: el buscador arranca ya con la palabra más larga del nombre
+// (normalmente el apellido), para que siempre se vea algo que confirmar.
+function apellidoBusqEnvia(n){ const w=palabrasBusqEnvia(n).filter(x=>x.length>=3); return w.sort((a,b)=>b.length-a.length)[0]||""; }
 function escHtmlEnvia(t){ return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
 
 async function cargarEnvios(){
@@ -2328,12 +2332,13 @@ function renderEnvios(){
 
     // v-envios37: a dónde va (elegida por el cliente en su link)
     html+="<div style=\"padding:8px 18px 0\">"+entregaHtml37({direccionEnvio:p.direccion_envio,direccionConfirmadaEn:p.direccion_confirmada_en,direccionFuente:p.direccion_confirmada_en?"cliente":null,direccionActualizadaEn:p.direccion_actualizada_en,recogeEnPlanta:false})+"</div>";
+    const dudosas=sugs.length>0&&sugs.every(s=>s.dudosa);
     if(sugs.length>0){
-      html+="<div style=\"font-size:11px;color:var(--text3);padding:6px 18px 2px\">Coincidencias parecidas en Envia.com — confirma la correcta:</div>";
+      html+="<div style=\"font-size:11px;color:"+(dudosas?"#b9770e":"var(--text3)")+";padding:6px 18px 2px\">"+(dudosas?"⚠️ No estoy seguro — ¿es alguna de estas guías de Envia? Confirma antes de vincular:":"Coincidencias parecidas en Envia.com — confirma la correcta:")+"</div>";
       sugs.forEach(s=>{
         html+="<div class=\"prod-row\" style=\"grid-template-columns:1fr auto\">";
         html+="<div><div class=\"prod-nombre\">"+s.consignee_name+" <span style=\"font-size:11px;color:var(--text3)\">("+Math.round(s.similitud*100)+"% parecido)</span></div><div class=\"prod-pedido\">"+(s.paqueteria||"—")+" · guía "+s.tracking_number+"</div></div>";
-        html+="<button class=\"btn btn-primary\" style=\"font-size:12px;padding:7px 12px\" onclick='confirmarGuiaEnvio("+JSON.stringify(p.token)+","+JSON.stringify(s.tracking_number)+","+JSON.stringify(s.paqueteria)+")'>Vincular</button>";
+        html+="<button class=\"btn btn-primary\" style=\"font-size:12px;padding:7px 12px\" onclick='"+(s.dudosa?"if(confirm("+JSON.stringify("¿Seguro que la guía de "+s.consignee_name+" es de "+(p.cliente_nombre||"este pedido")+"?").replace(/'/g,"&#39;")+")) ":"")+"confirmarGuiaEnvio("+JSON.stringify(p.token)+","+JSON.stringify(s.tracking_number)+","+JSON.stringify(s.paqueteria)+")'>Vincular</button>";
         html+="</div>";
       });
       html+="<div style=\"font-size:11px;color:var(--text3);padding:8px 18px 0\">¿Ninguna es correcta? Búscala abajo:</div>";
@@ -2341,7 +2346,7 @@ function renderEnvios(){
       html+="<div style=\"font-size:11px;color:var(--text3);padding:6px 18px 2px\">Sin coincidencia automática — búscala en Envia o pega la guía manual:</div>";
     }
     // v-envios54: buscador libre (nombre, apellido o número de guía)
-    html+="<div style=\"padding:6px 18px 0\"><input type=\"text\" placeholder=\"🔎 Buscar en Envia por nombre, apellido o guía (ej. barajas)\" data-buscar-guia=\""+p.id+"\" data-token=\""+p.token+"\" oninput=\"buscarGuiaEnvia(this)\" class=\"filter-select\" style=\"width:100%;padding:7px 8px;font-size:12px;box-sizing:border-box\"><div id=\"envio-busq-res-"+p.id+"\"></div></div>";
+    html+="<div style=\"padding:6px 18px 0\"><input type=\"text\" placeholder=\"🔎 Buscar en Envia por nombre, apellido o guía (ej. barajas)\" data-buscar-guia=\""+p.id+"\" data-token=\""+p.token+"\" value=\""+escHtmlEnvia(sugs.length?"":apellidoBusqEnvia(p.cliente_nombre))+"\" oninput=\"buscarGuiaEnvia(this)\" class=\"filter-select\" style=\"width:100%;padding:7px 8px;font-size:12px;box-sizing:border-box\"><div id=\"envio-busq-res-"+p.id+"\"></div></div>";
 
     html+="<div class=\"prod-row\" style=\"grid-template-columns:1fr 1fr auto;gap:8px;padding:8px 18px\">";
     html+="<input type=\"text\" placeholder=\"Número de guía\" id=\"envio-guia-"+p.id+"\" class=\"filter-select\" style=\"padding:7px 8px;font-size:12px\">";
